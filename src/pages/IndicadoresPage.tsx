@@ -9,6 +9,7 @@ import Redes from './indicadores/Redes'
 import Regime from './indicadores/Regime'
 import Triagem from './indicadores/Triagem'
 import Short from './indicadores/Short'
+import Long from './indicadores/Long'
 import Pool from './indicadores/Pool'
 import DadosIA from './indicadores/DadosIA'
 
@@ -24,6 +25,7 @@ export default function IndicadoresPage({ aba }: { aba: AbaIndicadores }) {
       {aba === 'ciclo' && <Ciclo />}
       {aba === 'triagem' && <Triagem />}
       {aba === 'short' && <Short />}
+      {aba === 'long' && <Long />}
       {aba === 'pool' && <Pool />}
       {aba === 'ia' && <DadosIA />}
       {aba === 'derivativos' && <Derivativos />}

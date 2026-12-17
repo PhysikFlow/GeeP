@@ -81,7 +81,7 @@ function CartaoShort({ ativo, selecionado, onClick }: { ativo: Nativo; seleciona
   )
 }
 
-function Nota({ rotulo, v }: { rotulo: string; v: number }) {
+export function Nota({ rotulo, v }: { rotulo: string; v: number }) {
   return (
     <div className="short-nota">
       <span>{rotulo}</span>
@@ -93,7 +93,7 @@ function Nota({ rotulo, v }: { rotulo: string; v: number }) {
   )
 }
 
-function Lista({ titulo, itens }: { titulo: string; itens: Checagem[] }) {
+export function Lista({ titulo, itens }: { titulo: string; itens: Checagem[] }) {
   return (
     <Painel titulo={titulo} sub={`${itens.filter((c) => c.ok).length} de ${itens.length}`}>
       <div className="leitura">
