@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import {
   Activity,
+  ArrowUpRight,
   BarChart3,
   Braces,
   Download,
@@ -37,6 +38,7 @@ const ICONE_ABA: Record<AbaIndicadores, typeof Gauge> = {
   ciclo: TrendingUp,
   triagem: Filter,
   short: TrendingDown,
+  long: ArrowUpRight,
   pool: Ruler,
   ia: Braces,
   derivativos: BarChart3,

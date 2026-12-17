@@ -6,6 +6,7 @@ import { ultimo, haDias } from '../../lib/indicators/calc'
 import { useRegime } from '../../lib/indicators/macro'
 import { PARES_LP, useRange, type ParLp } from '../../lib/indicators/pool'
 import { useShort } from '../../lib/indicators/short'
+import { useLong } from '../../lib/indicators/long'
 import { useTriagem } from '../../lib/indicators/triagem'
 import { useVeredito } from '../../lib/indicators/veredito'
 import { useCambio, useMercado } from '../../lib/precos'
@@ -32,6 +33,9 @@ export default function DadosIA() {
   const sBtc = useShort('BTC').analise
   const sEth = useShort('ETH').analise
   const sSol = useShort('SOL').analise
+  const lBtc = useLong('BTC').analise
+  const lEth = useLong('ETH').analise
+  const lSol = useLong('SOL').analise
   const pSol = useRange('SOL', 14, 0.2).analise
   const pEth = useRange('ETH', 14, 0.2).analise
   const pBtc = useRange('BTC', 14, 0.2).analise
@@ -56,6 +60,25 @@ export default function DadosIA() {
           gain_on_margin_pct_if_target: r(a.plano.ganhoMargem),
           funding_pct_per_day_on_margin: r(a.plano.fundingDia, 4),
           _desc: 'Positive funding = the short receives. Margin results ignore exchange fees.',
+        },
+      }
+    const long = (a: typeof lBtc) =>
+      a && {
+        verdict: a.veredito === 'longar' ? 'can_long' : a.veredito === 'longe' ? 'stay_away' : 'cannot_tell',
+        reason: a.porque,
+        scores_0_100: { bullish_bias: a.nota.vies, entry_quality: a.nota.entrada, risk_ok: a.nota.risco },
+        vetoes: a.vetos,
+        checks: Object.fromEntries([...a.vies, ...a.entrada, ...a.risco].map((c) => [c.id, { passed: c.ok, value: c.valor, desc: c.nome }])),
+        plan_2x: a.plano && {
+          entry: r(a.plano.entrada),
+          stop: r(a.plano.stop),
+          target: r(a.plano.alvo),
+          reward_to_risk: r(a.plano.rr),
+          liquidation_price: r(a.plano.liquidacao),
+          loss_on_margin_pct_if_stop: r(a.plano.perdaMargem),
+          gain_on_margin_pct_if_target: r(a.plano.ganhoMargem),
+          funding_pct_per_day_on_margin: r(a.plano.fundingDia, 4),
+          _desc: 'Positive = the long receives (positive perp funding means longs pay). Margin results ignore exchange fees.',
         },
       }
     const pool = (par: ParLp, a: typeof pSol) =>
@@ -131,6 +154,7 @@ export default function DadosIA() {
         perp_funding_pct_per_8h: funding && Object.fromEntries(Object.entries(funding).map(([k, v]) => [k, v ? r(v.funding * 100, 4) : null])),
       },
       short_2x: { _desc: 'Short analysis always assuming 2x leverage. Default is stay_away; can_short needs bias, entry and risk aligned plus reward/risk ≥2. Weights not backtested.', BTC: short(sBtc), ETH: short(sEth), SOL: short(sSol) },
+      long_2x: { _desc: 'Long analysis always assuming 2x leverage (leveraged trend trade with a stop, not the spot DCA verdict). Default is stay_away; can_long needs bias, entry and risk aligned plus reward/risk ≥2. Weights not backtested.', BTC: long(lBtc), ETH: long(lEth), SOL: long(lSol) },
       lp_ranges: { _desc: 'Concentrated-liquidity range suggestion (range only, not a specific pool). Reposition cost assumed 0.2% per reposition.', SOL: pool('SOL', pSol), ETH: pool('ETH', pEth), BTC: pool('BTC', pBtc) },
       token_screen_top: triagem && {
         _desc: 'Quant screen of CoinGecko top 500 (ex BTC/ETH/BNB, stables, wrapped). score = percentile blend of holder yield, FDV/revenue, revenue growth, FDV/MC, volume/MC. Fundamentals still need human review.',
@@ -162,7 +186,7 @@ export default function DadosIA() {
       }),
     }
     return JSON.stringify(dados, null, 2)
-  }, [ver, ciclo.termometro, ciclo.componentes, regime, mercado, cambio, global, stables, funding, sBtc, sEth, sSol, pSol, pEth, pBtc, triagem, pf, comCarteira])
+  }, [ver, ciclo.termometro, ciclo.componentes, regime, mercado, cambio, global, stables, funding, sBtc, sEth, sSol, lBtc, lEth, lSol, pSol, pEth, pBtc, triagem, pf, comCarteira])
 
   const copiar = () =>
     void navigator.clipboard.writeText(json).then(() => {

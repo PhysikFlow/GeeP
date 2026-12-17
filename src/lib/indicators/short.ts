@@ -36,7 +36,7 @@ export type Plano = {
   /** Resultado sobre a margem (2x): perda no stop, ganho no alvo. */
   perdaMargem: number
   ganhoMargem: number | null
-  /** Funding diário sobre a margem (positivo = o short recebe). */
+  /** Funding diário sobre a margem (positivo = a posição recebe). */
   fundingDia: number | null
 }
 
@@ -54,18 +54,18 @@ export type AnaliseShort = {
 }
 
 export const ALAVANCAGEM = 2
-const MMR = 0.005 // margem de manutenção típica dos perpétuos grandes
+export const MMR = 0.005 // margem de manutenção típica dos perpétuos grandes
 
 const pct = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })
 
-function atr(v: Vela[], n = 14) {
+export function atr(v: Vela[], n = 14) {
   const tr: number[] = []
   for (let i = 1; i < v.length; i++) tr.push(Math.max(v[i].h - v[i].l, Math.abs(v[i].h - v[i - 1].c), Math.abs(v[i].l - v[i - 1].c)))
   const ult = tr.slice(-n)
   return ult.reduce((a, b) => a + b, 0) / Math.max(1, ult.length)
 }
 
-function ema(s: Serie, n: number): Serie {
+export function ema(s: Serie, n: number): Serie {
   const k = 2 / (n + 1)
   const out: Serie = []
   let e: number | null = null
@@ -237,7 +237,7 @@ export function analisarShort(ativo: Nativo, v: Vela[], d: Derivativos | undefin
   return { ativo, preco, vies, entrada, risco, vetos, nota, plano, veredito, porque }
 }
 
-const PARES: Record<Nativo, string> = { BTC: 'BTCUSDT', ETH: 'ETHUSDT', SOL: 'SOLUSDT' }
+export const PARES: Record<Nativo, string> = { BTC: 'BTCUSDT', ETH: 'ETHUSDT', SOL: 'SOLUSDT' }
 
 export function useShort(ativo: Nativo) {
   const velas = useVelasOhlc(PARES[ativo])
